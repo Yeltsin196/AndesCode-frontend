@@ -1,0 +1,18 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
+  margin-bottom: 22px;
+}
+.items { display: flex; flex-direction: column; gap: 9px; }
+.item { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; line-height: 1.5; color: var(--text); }
+.itemDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--tone, var(--green));
+  margin-top: 6px;
+  flex: 0 0 auto;
+  box-shadow: 0 0 6px var(--tone, var(--green));
+}
+.hint { font-size: 12px; color: var(--text-dim); margin-bottom: 8px; }

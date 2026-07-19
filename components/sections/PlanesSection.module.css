@@ -1,0 +1,62 @@
+.tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+.tab {
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg-soft);
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.tab:hover { color: var(--text); }
+.tab.active {
+  background: rgba(57, 255, 126, 0.14);
+  border-color: rgba(57, 255, 126, 0.45);
+  color: var(--green);
+}
+
+.objetivo { font-size: 15px; color: var(--text); line-height: 1.55; margin-bottom: 20px; }
+.periodo { font-family: var(--font-mono); font-size: 12px; color: var(--text-dim); }
+
+.steps { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+.step {
+  display: flex;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg-soft);
+}
+.step.destacado {
+  border-color: rgba(255, 209, 102, 0.55);
+  background: rgba(255, 209, 102, 0.08);
+}
+.stepNum {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(57, 255, 126, 0.12);
+  color: var(--green);
+}
+.step.destacado .stepNum { background: rgba(255, 209, 102, 0.2); color: var(--amber); }
+.stepText { font-size: 13.5px; color: var(--text); line-height: 1.5; }
+.stepNote {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--amber);
+  font-style: italic;
+}
+
+.indRow { display: flex; flex-wrap: wrap; gap: 10px; }

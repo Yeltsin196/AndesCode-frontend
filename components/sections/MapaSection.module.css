@@ -1,0 +1,46 @@
+.wrap { overflow-x: auto; }
+.svg { width: 100%; min-width: 640px; display: block; }
+
+.layerLabel {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  fill: var(--text-dim);
+  text-transform: uppercase;
+}
+
+.edge {
+  fill: none;
+  stroke-width: 1.6;
+  stroke-dasharray: 6 9;
+  animation: flow 1.6s linear infinite;
+  opacity: 0.75;
+}
+@keyframes flow {
+  to { stroke-dashoffset: -30; }
+}
+
+.node {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid color-mix(in srgb, var(--tone, var(--green)) 55%, transparent);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--tone, var(--green)) 28%, transparent);
+  color: #f2fff7;
+  font-size: 12.5px;
+  line-height: 1.25;
+  font-weight: 600;
+}
+.node.root {
+  font-family: var(--font-display);
+  font-size: 14px;
+  color: var(--tone);
+}
