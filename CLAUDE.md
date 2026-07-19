@@ -8,10 +8,9 @@ con `backend/` (Docker Compose, despliegue).
 ## Comandos
 
 - `npm run dev` (desde aquí) o `npm run dev:frontend` (desde la raíz) — Vite
-  dev server en `http://localhost:5173`. Necesita el backend corriendo (ver
-  `../backend/CLAUDE.md` o `docker compose up -d` en la raíz) y
-  `VITE_API_BASE_URL` apuntándole (`.env.local`, por defecto
-  `http://localhost:3001`).
+  dev server en `http://localhost:5173`. Necesita un backend corriendo en
+  `VITE_API_BASE_URL` (`.env.local`, por defecto `http://localhost:3001`) —
+  ver `../CLAUDE.md` para cómo levantarlo con Docker.
 - `npm run build` — build de producción; genera `dist/index.html` (dashboard)
   y `dist/participa.html` (voto móvil), dos entradas Vite independientes.
 - `npm run preview` — sirve el build de producción localmente.
@@ -36,8 +35,8 @@ con `backend/` (Docker Compose, despliegue).
 - `src/lib/plan.ts` — contenido estructurado (objetos/arrays) de las
   escenas; `FALLBACKS` respalda las demos en vivo si el backend falla.
 - `src/lib/apiClient.ts` — helper `callApi()` compartido, apunta a
-  `VITE_API_BASE_URL`. Ver `../backend/CLAUDE.md` para el contrato exacto de
-  cada ruta `/api/*` que consume.
+  `VITE_API_BASE_URL`. Ver `../CLAUDE.md` para el contrato exacto de cada
+  ruta `/api/*` que consume.
 - `src/ParticipaApp.tsx` (entry `participa.html`) — votación móvil. Genera un
   `voterToken` (`crypto.randomUUID()`) persistido en `localStorage` y lo
   manda en cada voto para que el backend deduplique server-side; el flag
