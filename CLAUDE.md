@@ -1,57 +1,67 @@
-# CLAUDE.md — Presentación-Terminal NexaWorks
+# CLAUDE.md — frontend (NexaWorks Presentación-Terminal)
 
-Proyecto Next.js 14 (pages router) que sirve la presentación interactiva del
-Plan Estratégico NexaWorks 2026-2027. Practica lo que el plan predica: este
-archivo es el contexto para que Claude Code trabaje el repo sin onboarding.
+Vite + React + TypeScript. Dashboard de la presentación del Plan Estratégico
+NexaWorks 2026-2027 + terminal de demo en vivo + página móvil de votación.
+Este workspace es parte de un monorepo — ver `../CLAUDE.md` para lo que cruza
+con `backend/` (Docker Compose, despliegue).
 
 ## Comandos
-- `npm run dev` — desarrollo (votación en memoria, no requiere Redis)
-- `npm run build` — build de producción (igual que Vercel)
+
+- `npm run dev` (desde aquí) o `npm run dev:frontend` (desde la raíz) — Vite
+  dev server en `http://localhost:5173`. Necesita el backend corriendo (ver
+  `../backend/CLAUDE.md` o `docker compose up -d` en la raíz) y
+  `VITE_API_BASE_URL` apuntándole (`.env.local`, por defecto
+  `http://localhost:3001`).
+- `npm run build` — build de producción; genera `dist/index.html` (dashboard)
+  y `dist/participa.html` (voto móvil), dos entradas Vite independientes.
+- `npm run preview` — sirve el build de producción localmente.
 
 ## Arquitectura
-- `pages/index.js`: raíz de composición. Guarda el estado compartido mínimo
-  (sección activa, si la terminal está abierta, resultados de encuestas) y
-  renderiza `DashboardShell` + `TerminalPanel`.
-- `components/layout/`: `DashboardShell`, `Sidebar`, `Header` — navegación
-  del dashboard entre secciones (`components/layout/sections.js`).
-- `components/sections/`: una por escena del plan (Empresa, DOFA, CMI, Mapa
-  estratégico, Planes de acción, Participación), consumiendo datos
-  estructurados de `lib/plan.js`.
-- `components/terminal/TerminalPanel.js`: panel secundario/colapsable con el
-  parser de comandos (`run()`) para las demos en vivo (`onboard`, `audit`,
-  `ask`, `clone`, `minuta`, `ls`/`cat`). Los comandos de contenido estático y
-  de encuesta (`explain`, `analyze`, `show`, `run plan-N`, `poll ...`) siguen
-  aceptándose como alias: en vez de imprimir texto, navegan al panel del
-  dashboard correspondiente (ver props `onGoSection`/`onSelectPlan`/
-  `onShowQr`/`onLoadResults`/`onResetPoll`/`onManualResults` en
-  `pages/index.js`).
-- `lib/plan.js`: contenido estructurado (objetos/arrays, no texto/ASCII) de
-  las escenas; `FALLBACKS` respalda las demos en vivo si la API falla.
-- `lib/apiClient.js`: helper `callApi()` compartido entre `TerminalPanel` y
-  las acciones de encuesta de `pages/index.js`.
-- `pages/participa.js`: votación móvil. Bloquea doble voto con localStorage.
-  No usa el sistema de componentes del dashboard (se mantiene simple a
-  propósito para el wifi del auditorio); solo comparte tokens visuales de
-  `styles/globals.css`.
-- `pages/api/ask|onboard|audit`: llaman a Anthropic vía `lib/server.js`
-  (modelo claude-sonnet-4-6). Los prompts de sistema restringen las respuestas
-  al contexto provisto (anti-alucinación) y exigen citar rutas de archivo.
-- `pages/api/vote|results`: Upstash Redis vía REST (`KV_REST_API_URL/TOKEN`);
-  si no hay env vars usa memoria global (solo válido en dev).
-- `pages/api/clone`: descarga ≤10 archivos fuente pequeños de un repo público
-  de GitHub para demos en vivo; límites duros de tamaño.
-- `lib/repoContext.json`: contexto curado del proyecto TesloShop (NO editar a
-  mano; regenerar con el script de curaduría si cambian los repos).
+
+- `src/App.tsx` — raíz de composición del dashboard: guarda el estado
+  compartido mínimo (sección activa, si la terminal está abierta, resultados
+  de encuestas) y renderiza `DashboardShell` + `TerminalPanel`.
+- `src/components/layout/` — `DashboardShell`, `Sidebar`, `Header` —
+  navegación del dashboard entre secciones (`components/layout/sections.ts`).
+- `src/components/sections/` — una por escena del plan (Empresa, DOFA, CMI,
+  Mapa estratégico, Planes de acción, Participación), consumiendo datos
+  estructurados de `src/lib/plan.ts`.
+- `src/components/terminal/TerminalPanel.tsx` — panel secundario/colapsable
+  con el parser de comandos (`run()`) para las demos en vivo (`onboard`,
+  `audit`, `ask`, `clone`, `minuta`, `ls`/`cat`). Los comandos de contenido
+  estático y de encuesta (`explain`, `analyze`, `show`, `run plan-N`,
+  `poll ...`) navegan al panel del dashboard correspondiente en vez de
+  imprimir texto (props `onGoSection`/`onSelectPlan`/`onShowQr`/
+  `onLoadResults`/`onResetPoll`/`onManualResults` en `App.tsx`).
+- `src/lib/plan.ts` — contenido estructurado (objetos/arrays) de las
+  escenas; `FALLBACKS` respalda las demos en vivo si el backend falla.
+- `src/lib/apiClient.ts` — helper `callApi()` compartido, apunta a
+  `VITE_API_BASE_URL`. Ver `../backend/CLAUDE.md` para el contrato exacto de
+  cada ruta `/api/*` que consume.
+- `src/ParticipaApp.tsx` (entry `participa.html`) — votación móvil. Genera un
+  `voterToken` (`crypto.randomUUID()`) persistido en `localStorage` y lo
+  manda en cada voto para que el backend deduplique server-side; el flag
+  `voted-poll-<id>` en `localStorage` sigue existiendo como chequeo rápido
+  local, complementario al dedupe del servidor (no sustituto). No usa el
+  sistema de componentes del dashboard (se mantiene simple a propósito para
+  el wifi del auditorio); solo comparte tokens visuales de
+  `src/styles/globals.css`.
+- Dos entradas Vite (`index.html` para el dashboard, `participa.html` para
+  la votación), sin `react-router` — nunca hubo navegación cliente entre
+  ellas.
 
 ## Convenciones
-- Sin TypeScript. Dependencias: `next`/`react`/`react-dom` + una única
-  excepción aprobada, `lucide-react` (iconos tree-shakeable para el
-  dashboard). Gráficos y diagramas (mapa estratégico, indicadores) se
-  construyen a mano con SVG/CSS, sin librería de charts. No sumar más
-  dependencias sin acordarlo primero.
-- Estilos: `styles/globals.css` para tokens (`:root`), reset y las clases de
-  `pages/participa.js`. Todo componente nuevo bajo `components/` usa CSS
-  Modules (`*.module.css`, nativo de Next, sin dependencias nuevas).
+
+- TypeScript (pedido explícito del usuario al migrar de Next.js a Vite).
+- Dependencias mínimas: `react`/`react-dom`/`vite`/`@vitejs/plugin-react` +
+  excepciones ya aprobadas `lucide-react` (iconos) y
+  `@fontsource/space-grotesk` (fuente autoalojada, evita depender de Google
+  Fonts el día de la defensa). No sumar más sin acordarlo primero.
+- Gráficos y diagramas (mapa estratégico, indicadores) se construyen a mano
+  con SVG/CSS, sin librería de charts.
+- Estilos: `src/styles/globals.css` para tokens (`:root`), reset y las clases
+  de `ParticipaApp.tsx`. Todo componente bajo `components/` usa CSS Modules
+  (`*.module.css`).
 - Texto de cara al público en español; código y comentarios técnicos breves.
-- La API key SOLO se lee en `lib/server.js` (servidor). Nunca importarla en
-  componentes de página.
+- Este workspace **nunca** tiene la API key de Anthropic ni el contexto
+  curado de demo — eso vive solo en `backend/`.
