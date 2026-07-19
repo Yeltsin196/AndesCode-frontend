@@ -1,0 +1,122 @@
+import { useMemo } from 'react';
+import { Map } from 'lucide-react';
+import Card from '../ui/Card';
+import SectionHeader from '../ui/SectionHeader';
+import { MAPA } from '../../lib/plan';
+import styles from './MapaSection.module.css';
+
+const ROW_H = 140;
+const PAD_TOP = 30;
+const AREA_X0 = 150;
+const AREA_X1 = 990;
+const NODE_H = 56;
+const NODE_W_MAX = 230;
+
+const LAYER_TONE: Record<string, string> = {
+  accionista: '#eafff2',
+  financiera: 'var(--amber)',
+  cliente: 'var(--cyan)',
+  procesos: 'var(--green)',
+  aprendizaje: 'var(--green-dim)',
+};
+
+interface LaidOutNode {
+  id: string;
+  label: string;
+  x: number;
+  y: number;
+  w: number;
+}
+
+interface LaidOutRow {
+  id: string;
+  titulo: string;
+  y: number;
+  nodes: LaidOutNode[];
+}
+
+function useLayout() {
+  return useMemo(() => {
+    const positions: Record<string, { x: number; y: number }> = {};
+    const rows: LaidOutRow[] = MAPA.layers.map((layer, i) => {
+      const y = PAD_TOP + i * ROW_H + ROW_H / 2;
+      const slotW = (AREA_X1 - AREA_X0) / layer.nodos.length;
+      const nodeW = Math.min(NODE_W_MAX, slotW - 16);
+      const nodes = layer.nodos.map((n, j) => {
+        const x = AREA_X0 + (j + 0.5) * slotW;
+        positions[n.id] = { x, y };
+        return { ...n, x, y, w: nodeW };
+      });
+      return { ...layer, y, nodes };
+    });
+    const height = PAD_TOP * 2 + MAPA.layers.length * ROW_H;
+    return { rows, positions, height };
+  }, []);
+}
+
+export default function MapaSection() {
+  const { rows, positions, height } = useLayout();
+
+  return (
+    <section>
+      <SectionHeader
+        icon={Map}
+        title="Mapa estratégico"
+        subtitle="Cadena causa → efecto: cómo el aprendizaje y los procesos internos generan valor para el accionista."
+      />
+      <Card>
+        <div className={styles.wrap}>
+          <svg className={styles.svg} viewBox={`0 0 1000 ${height}`} preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <linearGradient id="edgeGrad" x1="0" y1="1" x2="0" y2="0">
+                <stop offset="0%" stopColor="var(--green)" />
+                <stop offset="100%" stopColor="var(--cyan)" />
+              </linearGradient>
+              <marker id="edgeArrow" markerWidth="7" markerHeight="7" refX="5.5" refY="3.5" orient="auto">
+                <path d="M0,0 L7,3.5 L0,7 Z" fill="var(--cyan)" />
+              </marker>
+            </defs>
+
+            {rows.map((row) => (
+              <text key={row.id} x={16} y={row.y + 4} className={styles.layerLabel}>
+                {row.titulo}
+              </text>
+            ))}
+
+            {MAPA.conexiones.map((c) => {
+              const a = positions[c.from];
+              const b = positions[c.to];
+              if (!a || !b) return null;
+              const y1 = a.y - NODE_H / 2;
+              const y2 = b.y + NODE_H / 2;
+              const my = (y1 + y2) / 2;
+              return (
+                <path
+                  key={`${c.from}-${c.to}`}
+                  d={`M${a.x},${y1} C${a.x},${my} ${b.x},${my} ${b.x},${y2}`}
+                  className={styles.edge}
+                  stroke="url(#edgeGrad)"
+                  markerEnd="url(#edgeArrow)"
+                />
+              );
+            })}
+
+            {rows.map((row) =>
+              row.nodes.map((n) => (
+                <foreignObject key={n.id} x={n.x - n.w / 2} y={n.y - NODE_H / 2} width={n.w} height={NODE_H}>
+                  <div
+                    {...({ xmlns: 'http://www.w3.org/1999/xhtml' } as Record<string, string>)}
+                    className={`${styles.node} ${row.id === 'accionista' ? styles.root : ''}`}
+                    style={{ '--tone': LAYER_TONE[row.id] } as React.CSSProperties}
+                  >
+                    {n.label}
+                  </div>
+                </foreignObject>
+              ))
+            )}
+          </svg>
+        </div>
+      </Card>
+    </section>
+  );
+}
