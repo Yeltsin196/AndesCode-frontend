@@ -1,4 +1,4 @@
-import { Building2, LayoutGrid, Target, Map, Route, Vote, type LucideIcon } from 'lucide-react';
+import { Building2, LayoutGrid, Target, Map, Route, Vote, ShieldCheck, type LucideIcon } from 'lucide-react';
 
 export interface SectionDef {
   id: string;
@@ -8,10 +8,11 @@ export interface SectionDef {
 }
 
 export const SECTIONS: SectionDef[] = [
-  { id: 'empresa', label: 'Empresa', icon: Building2, accent: 'var(--green)' },
-  { id: 'dofa', label: 'DOFA', icon: LayoutGrid, accent: 'var(--cyan)' },
-  { id: 'cmi', label: 'CMI', icon: Target, accent: 'var(--amber)' },
-  { id: 'mapa', label: 'Mapa estratégico', icon: Map, accent: 'var(--green)' },
-  { id: 'planes', label: 'Planes de acción', icon: Route, accent: 'var(--cyan)' },
-  { id: 'participa', label: 'Participación', icon: Vote, accent: 'var(--amber)' },
+  { id: 'empresa', label: 'Empresa', icon: Building2, accent: 'var(--color-green)' },
+  { id: 'dofa', label: 'DOFA', icon: LayoutGrid, accent: 'var(--color-cyan)' },
+  { id: 'cmi', label: 'CMI', icon: Target, accent: 'var(--color-amber)' },
+  { id: 'mapa', label: 'Mapa estratégico', icon: Map, accent: 'var(--color-green)' },
+  { id: 'planes', label: 'Planes de acción', icon: Route, accent: 'var(--color-cyan)' },
+  { id: 'auditoria', label: 'Auditoría de repo', icon: ShieldCheck, accent: 'var(--color-red)' },
+  { id: 'participa', label: 'Participación', icon: Vote, accent: 'var(--color-amber)' },
 ];

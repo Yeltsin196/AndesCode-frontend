@@ -1,11 +1,20 @@
 import { useEffect, useState } from 'react';
-import styles from './TerminalPanel.module.css';
 
 interface LineProps {
   text: string;
   cls?: string;
   instant?: boolean;
 }
+
+const TONE_CLASSES: Record<string, string> = {
+  cmd: 'text-white mt-[10px]',
+  out: 'text-text',
+  ai: 'text-cyan',
+  info: 'text-amber',
+  dim: 'text-green-dim italic',
+  err: 'text-red',
+  code: 'text-[#a8e6c1] text-[0.85em]',
+};
 
 export default function Line({ text, cls, instant }: LineProps) {
   const [shown, setShown] = useState(instant ? text : '');
@@ -20,5 +29,5 @@ export default function Line({ text, cls, instant }: LineProps) {
     }, 8);
     return () => clearInterval(t);
   }, [text, instant]);
-  return <pre className={`${styles.line} ${(cls && (styles as Record<string, string>)[cls]) || ''}`}>{shown}</pre>;
+  return <pre className={`whitespace-pre-wrap break-words ${(cls && TONE_CLASSES[cls]) || ''}`}>{shown}</pre>;
 }

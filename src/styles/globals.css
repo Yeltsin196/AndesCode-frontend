@@ -1,99 +1,192 @@
-:root {
-  --bg: #05070a;
-  --bg-soft: #090f10;
-  --panel: #0b1210;
-  --green: #39ff7e;
-  --green-dim: #1e9950;
-  --amber: #ffd166;
-  --cyan: #6ce5ff;
-  --red: #ff6b6b;
-  --text: #c8ffd9;
-  --text-dim: #7fa892;
+@import 'tailwindcss';
+
+@theme {
+  --color-bg: #05070a;
+  --color-bg-soft: #090f10;
+  --color-panel: #0b1210;
+  --color-green: #39ff7e;
+  --color-green-dim: #1e9950;
+  --color-amber: #ffd166;
+  --color-cyan: #6ce5ff;
+  --color-red: #ff6b6b;
+  --color-text: #c8ffd9;
+  --color-text-dim: #7fa892;
+
+  --color-glass: rgba(12, 20, 18, 0.6);
+  --color-glass-soft: rgba(12, 20, 18, 0.38);
+  --color-glass-border: rgba(88, 214, 141, 0.22);
+  --blur-glass: 16px;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
 
   --font-mono: 'Cascadia Code', 'Fira Code', 'JetBrains Mono', Consolas, monospace;
   --font-display: 'Space Grotesk', sans-serif;
 
-  --glass-bg: rgba(12, 20, 18, 0.6);
-  --glass-bg-soft: rgba(12, 20, 18, 0.38);
-  --glass-border: rgba(88, 214, 141, 0.22);
-  --glass-blur: 16px;
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
-  --glow-green: 0 0 24px rgba(57, 255, 126, 0.18);
+  --shadow-glow-green: 0 0 24px rgba(57, 255, 126, 0.18);
+
+  --animate-card-enter: card-enter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-overlay-fade-in: overlay-fade-in 0.15s ease-out;
+  --animate-box-pop-in: box-pop-in 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-underline-grow: underline-grow 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+  --animate-chip-in: chip-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-metric-shimmer: metric-shimmer 2.8s ease-in-out infinite;
+  --animate-metric-breathe: metric-breathe 2.4s ease-in-out infinite;
+  --animate-metric-pulse: metric-pulse 2.4s ease-in-out infinite;
+  --animate-cursor-blink: blink 1s steps(1) infinite;
+  --animate-cursor-blink-busy: blink 0.35s steps(1) infinite;
+  --animate-fade-slide: fade-slide 0.35s ease both;
+  --animate-flow-dash: flow-dash 1.6s linear infinite;
+  --animate-subtab-fade: subtab-fade 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-step-in: step-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-step-pulse: step-pulse 1.8s ease-in-out infinite;
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
-html, body, #root { height: 100%; }
-body {
-  background:
-    radial-gradient(ellipse 900px 500px at 15% -10%, rgba(57, 255, 126, 0.08), transparent),
-    radial-gradient(ellipse 700px 500px at 100% 0%, rgba(108, 229, 255, 0.06), transparent),
-    var(--bg);
-  color: var(--text);
-  font-family: var(--font-mono);
-  -webkit-font-smoothing: antialiased;
+@keyframes card-enter {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
 }
-::selection { background: rgba(57, 255, 126, 0.35); }
+@keyframes overlay-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes box-pop-in {
+  from { transform: scale(0.92); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+@keyframes underline-grow {
+  from { transform: scaleX(0); opacity: 0; }
+  to { transform: scaleX(1); opacity: 1; }
+}
+@keyframes chip-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes metric-shimmer { to { transform: translateX(100%); } }
+@keyframes metric-breathe {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.3); }
+}
+@keyframes metric-pulse {
+  0%, 100% { opacity: 0.35; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.3); }
+}
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes fade-slide {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes subtab-fade {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes step-in {
+  from { opacity: 0; transform: translateX(-14px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes step-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 209, 102, 0.5); }
+  50% { box-shadow: 0 0 0 6px rgba(255, 209, 102, 0); }
+}
+@keyframes flow-dash {
+  to { stroke-dashoffset: -30; }
+}
 
-::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(88, 214, 141, 0.28); border-radius: 8px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(88, 214, 141, 0.45); }
+@layer base {
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body, #root { height: 100%; }
+  body {
+    background:
+      radial-gradient(ellipse 900px 500px at 15% -10%, rgba(57, 255, 126, 0.08), transparent),
+      radial-gradient(ellipse 700px 500px at 100% 0%, rgba(108, 229, 255, 0.06), transparent),
+      var(--color-bg);
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    color: var(--color-text);
+    font-family: var(--font-mono);
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: rgba(57, 255, 126, 0.35); }
 
-/* ---------- Móvil /participa ---------- */
-.mobile {
-  min-height: 100vh;
-  background:
-    radial-gradient(ellipse 600px 400px at 50% -10%, rgba(57, 255, 126, 0.10), transparent),
-    linear-gradient(180deg, #0a1210, #04070a);
-  color: #eafff2;
-  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-  padding: 20px 16px 40px;
-  max-width: 520px;
-  margin: 0 auto;
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(88, 214, 141, 0.28); border-radius: 8px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(88, 214, 141, 0.45); }
 }
-.mhead { text-align: center; margin-bottom: 22px; }
-.mlogo {
-  font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: 4px;
-  color: var(--green);
-  font-size: 22px;
-  text-shadow: 0 0 18px rgba(57, 255, 126, 0.35);
+
+/* Patrones compuestos reutilizados en muchos componentes (glass panel con
+   glow dinámico por --accent) — no expresables limpio como utilities solas
+   porque dependen de una custom property inyectada por JS. Todo lo demás
+   (spacing, layout, tipografía) va como utilities de Tailwind en el JSX. */
+@layer components {
+  .glass-card {
+    background: var(--color-glass);
+    backdrop-filter: blur(var(--blur-glass));
+    -webkit-backdrop-filter: blur(var(--blur-glass));
+    border: 1px solid var(--glass-border-color, var(--color-glass-border));
+  }
+  .glass-card-interactive:hover {
+    border-color: color-mix(in srgb, var(--accent, var(--color-green)) 55%, transparent);
+    box-shadow: 0 0 30px color-mix(in srgb, var(--accent, var(--color-green)) 32%, transparent);
+  }
+  .mobile-shell {
+    background:
+      radial-gradient(ellipse 600px 400px at 50% -10%, rgba(57, 255, 126, 0.10), transparent),
+      linear-gradient(180deg, #0a1210, #04070a);
+    background-repeat: no-repeat;
+  }
+
+  /* Anillo animado del ícono de SectionHeader: pseudo-elemento con
+     conic-gradient + @property, no expresable como utilities de Tailwind. */
+  @property --icon-border-angle {
+    syntax: '<angle>';
+    initial-value: 0deg;
+    inherits: false;
+  }
+  .icon-ring::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: conic-gradient(
+      from var(--icon-border-angle),
+      transparent 0deg,
+      transparent 260deg,
+      var(--accent, var(--color-green)) 300deg,
+      transparent 340deg
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: icon-border-spin 2.4s linear infinite;
+    pointer-events: none;
+  }
+  @keyframes icon-border-spin {
+    to { --icon-border-angle: 360deg; }
+  }
 }
-.msub { color: #8fd7ae; font-size: 13px; margin-top: 4px; }
-.mpoll {
-  background: var(--glass-bg-soft);
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-lg);
-  padding: 18px 16px;
-  margin-bottom: 18px;
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-card-enter,
+  .animate-chip-in,
+  .animate-metric-shimmer,
+  .animate-metric-breathe,
+  .animate-metric-pulse,
+  .animate-underline-grow,
+  .animate-overlay-fade-in,
+  .animate-box-pop-in,
+  .animate-cursor-blink,
+  .animate-cursor-blink-busy,
+  .animate-subtab-fade,
+  .animate-step-in,
+  .animate-step-pulse,
+  .icon-ring::before {
+    animation: none;
+  }
+  .animate-cursor-blink,
+  .animate-cursor-blink-busy {
+    opacity: 1;
+  }
 }
-.mpoll h2 { font-size: 13px; color: #7fdc9f; text-transform: uppercase; letter-spacing: 2px; }
-.mq { margin: 10px 0 14px; font-size: 16px; line-height: 1.45; }
-.mopts { display: grid; gap: 10px; }
-.mopts button {
-  width: 100%;
-  padding: 14px;
-  font-size: 15px;
-  border-radius: var(--radius-sm);
-  border: 1px solid #2a6c46;
-  background: #123024;
-  color: #eafff2;
-  cursor: pointer;
-  transition: background 0.15s, transform 0.1s;
-}
-.mopts button:active { background: #1d4f38; transform: scale(0.98); }
-.mok {
-  background: #10391f;
-  border: 1px solid #2f8f52;
-  color: #b6ffd0;
-  border-radius: var(--radius-sm);
-  padding: 12px;
-  font-size: 15px;
-}
-.merr { color: #ff9c9c; margin-top: 8px; font-size: 14px; }
-.mfoot { text-align: center; color: #5f8f74; font-size: 12px; margin-top: 26px; }

@@ -1,4 +1,4 @@
-// Contenido estático del Plan Estratégico NexaWorks INC (escenas sin API).
+// Contenido estático del Plan Estratégico AndesCode INC (escenas sin API).
 // Estas escenas funcionan SIN internet: son el respaldo de toda la presentación.
 // Datos estructurados (no prosa/ASCII) para que el dashboard los renderice
 // como tarjetas, matrices y diagramas reales.
@@ -23,7 +23,7 @@ export interface Empresa {
 }
 
 export const EMPRESA: Empresa = {
-  nombre: 'NEXAWORKS INC',
+  nombre: 'ANDESCODE INC',
   fundacion: { anio: 2017, sede: 'Miami, Florida' },
   concepto: 'Company Builder',
   descripcion:
@@ -308,9 +308,13 @@ export interface PlanIndicador {
 export interface PlanActuacion {
   id: string;
   titulo: string;
+  lineaEstrategica: string;
+  enunciado: string;
   periodo: string;
   objetivo: string;
+  equipoResponsable: string[];
   pasos: PlanPaso[];
+  recursos: string[];
   indicadores: PlanIndicador[];
 }
 
@@ -318,8 +322,19 @@ export const PLANES: Record<string, PlanActuacion> = {
   '1': {
     id: '1',
     titulo: 'Procesos internos',
+    lineaEstrategica: 'Procesos Internos',
+    enunciado:
+      'Implantar Claude Code y la revisión de código asistida por IA en el ciclo de desarrollo y aseguramiento de la calidad de todos los equipos de proyectos.',
     periodo: 'ene–dic 2027',
     objetivo: 'Implantar Claude Code y la revisión asistida por IA en desarrollo y QA.',
+    equipoResponsable: [
+      'CTO',
+      'Operation and Project Management',
+      'Desarrollo (Frontend, Backend/Blockchain, Android, iOS, XR Games)',
+      'QA',
+      'Infraestructura',
+      'Security and Automation',
+    ],
     pasos: [
       { texto: 'Diagnóstico + proyecto piloto (Frontend) con métricas de línea base' },
       { texto: 'Licencias y configuración segura (Security and Automation)' },
@@ -327,6 +342,11 @@ export const PLANES: Record<string, PlanActuacion> = {
       { texto: 'Despliegue por fases: Backend/Blockchain → Android → iOS → XR → QA' },
       { texto: 'Primera revisión de código con IA en el pipeline CI/CD' },
       { texto: 'Casos y datos de prueba generados desde los criterios de aceptación' },
+    ],
+    recursos: [
+      'Licencias empresariales de Claude (Claude Code y API), gestionadas por Infraestructura',
+      'Horas de Security and Automation para configuración segura y gobernanza del consumo',
+      'Equipos de cómputo y repositorios existentes — no se requiere infraestructura adicional',
     ],
     indicadores: [
       { nombre: '% código con revisión IA', meta: '> 80%' },
@@ -336,14 +356,30 @@ export const PLANES: Record<string, PlanActuacion> = {
   '2': {
     id: '2',
     titulo: 'Aprendizaje y crecimiento',
+    lineaEstrategica: 'Aprendizaje y Crecimiento',
+    enunciado:
+      'Ejecutar el programa de capacitación del personal en ingeniería asistida por IA y establecer la política de uso seguro y confidencialidad.',
     periodo: 'ene–dic 2027',
     objetivo: 'Capacitación en IA + política de uso seguro y confidencialidad.',
+    equipoResponsable: [
+      'Personal Development',
+      'Recruitment',
+      'Security and Automation',
+      'Chief of Staff',
+      'Todo el personal (participación)',
+    ],
     pasos: [
       { texto: 'Diagnóstico de competencias en IA' },
       { texto: 'Política de uso seguro: qué datos sí/no, revisión humana obligatoria' },
       { texto: 'Programa por roles: prompting · Claude Code · Projects · análisis' },
       { texto: 'Cohortes de 2 horas por área (presencial + videoconferencia)' },
       { texto: 'Certificación interna y evaluación de adopción' },
+      { texto: 'Retroalimentar y actualizar el programa con las lecciones aprendidas' },
+    ],
+    recursos: [
+      'Expositores internos (líderes técnicos) y documentación oficial de Anthropic',
+      'Plataforma de formación, salas de reuniones, equipos multimedia y videoconferencia',
+      'Certificados, encuestas de evaluación y material de estudio',
     ],
     indicadores: [
       { nombre: '% empleados certificados', meta: '> 80%' },
@@ -353,8 +389,18 @@ export const PLANES: Record<string, PlanActuacion> = {
   '3': {
     id: '3',
     titulo: 'Cliente',
+    lineaEstrategica: 'Cliente',
+    enunciado:
+      'Automatizar la documentación y la comunicación con las startups cliente, y asegurar la continuidad del conocimiento ante rotaciones de personal.',
     periodo: 'ene–dic 2027',
     objetivo: 'Documentación automatizada + continuidad del conocimiento.',
+    equipoResponsable: [
+      'Operation and Project Management',
+      'Project Managers',
+      'Business Analysts',
+      'Service Desk',
+      'Líderes técnicos de cada proyecto',
+    ],
     pasos: [
       { texto: 'Plantillas de reportes, minutas e historias de usuario' },
       { texto: 'Un Project de Claude por cliente (PRDs, minutas, decisiones)' },
@@ -368,6 +414,11 @@ export const PLANES: Record<string, PlanActuacion> = {
       { texto: 'Memoria organizacional: indexar proyectos y startups desde 2017' },
       { texto: 'Reportes semanales automáticos + encuestas de satisfacción' },
     ],
+    recursos: [
+      'Projects de claude.ai por cliente, administrados por el PM de cada proyecto',
+      'Horas de PM/BA para la curaduría inicial de las bases de conocimiento',
+      'Soporte del Service Desk para accesos y operación diaria',
+    ],
     indicadores: [
       { nombre: 'Onboarding', meta: '< 5 días' },
       { nombre: 'Satisfacción', meta: '> 85%' },
@@ -376,8 +427,18 @@ export const PLANES: Record<string, PlanActuacion> = {
   '4': {
     id: '4',
     titulo: 'Financiera',
+    lineaEstrategica: 'Financiera',
+    enunciado:
+      'Implantar el análisis de inversión asistido por Claude en el Executive Committee, incorporando la auditoría técnica automatizada del código como filtro de inversión (modelo company builder).',
     periodo: 'ene–dic 2027',
     objetivo: 'Análisis de inversión asistido + auditoría técnica automatizada.',
+    equipoResponsable: [
+      'Executive Committee',
+      'CEO',
+      'Chief Commercial Officer',
+      'Sales',
+      'Chief of Staff',
+    ],
     pasos: [
       { texto: 'Línea base del proceso de due diligence actual' },
       { texto: 'Un Project de Claude por startup candidata + portafolio' },
@@ -389,6 +450,12 @@ export const PLANES: Record<string, PlanActuacion> = {
         destacado: true,
       },
       { texto: 'La IA asiste, el comité DECIDE.' },
+      { texto: 'Evaluar la efectividad de la asignación de capital y ajustar el protocolo' },
+    ],
+    recursos: [
+      'Licencias de Claude para el comité y el área comercial',
+      'Horas del Chief of Staff para la administración de los Projects de inversión',
+      'Documentación de due diligence existente — no se requiere infraestructura adicional',
     ],
     indicadores: [
       { nombre: 'Due diligence', meta: '< 15 días' },
@@ -434,7 +501,7 @@ petición protegida con los guards de roles.`,
 Hallazgos típicos del análisis: JWT sin expiración corta configurada,
 validaciones de DTO incompletas en productos, ausencia de pruebas
 automatizadas, y manejo de errores genérico en los servicios. En
-NexaWorks, este informe acompañaría al análisis financiero del comité.`,
+AndesCode, este informe acompañaría al análisis financiero del comité.`,
   ask: `[modo respaldo — sin conexión con la API]
 Consulta el documento del Plan Estratégico: la respuesta está en las
 secciones de DOFA, planes de actuación o fichas de indicadores.`,

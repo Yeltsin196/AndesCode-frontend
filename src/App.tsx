@@ -6,9 +6,11 @@ import DofaSection from './components/sections/DofaSection';
 import CmiSection from './components/sections/CmiSection';
 import MapaSection from './components/sections/MapaSection';
 import PlanesSection from './components/sections/PlanesSection';
-import ParticipaSection, { type PollResult } from './components/sections/ParticipaSection';
+import ParticipaSection, { type PollResult, type RatingResult } from './components/sections/ParticipaSection';
+import AuditSection from './components/sections/AuditSection';
 import { POLLS } from './lib/plan';
-import { callApi } from './lib/apiClient';
+import { api } from './lib/api/client';
+import { unwrap } from './lib/apiClient';
 
 export default function App() {
   const [section, setSection] = useState('empresa');
@@ -17,6 +19,8 @@ export default function App() {
   const [qr, setQr] = useState(false);
   const [results, setResults] = useState<Record<string, PollResult | null>>({ 1: null, 2: null });
   const [pollBusy, setPollBusy] = useState(false);
+  const [ratings, setRatings] = useState<RatingResult | null>(null);
+  const [ratingBusy, setRatingBusy] = useState(false);
 
   const goSection = useCallback((id: string) => setSection(id), []);
   const selectPlan = useCallback((id: string) => {
@@ -30,7 +34,7 @@ export default function App() {
   const loadResults = useCallback(async (id: string) => {
     setPollBusy(true);
     try {
-      const data = await callApi<PollResult>(`/api/results?poll=${id}`);
+      const data = await unwrap(api.GET('/api/results', { params: { query: { poll: id } } }));
       setResults((r) => ({ ...r, [id]: data }));
       setSection('participa');
     } finally {
@@ -40,7 +44,7 @@ export default function App() {
   const resetPollAction = useCallback(async (id: string) => {
     setPollBusy(true);
     try {
-      await callApi('/api/results/reset', { poll: id });
+      await unwrap(api.POST('/api/results/reset', { body: { poll: id } }));
       setResults((r) => ({ ...r, [id]: null }));
     } finally {
       setPollBusy(false);
@@ -51,6 +55,25 @@ export default function App() {
     const counts = countsStr.split(',').map((n) => parseInt(n.trim(), 10) || 0);
     setResults((r) => ({ ...r, [id]: { pregunta: p.pregunta, opciones: p.opciones, counts, manual: true } }));
     setSection('participa');
+  }, []);
+  const loadRatings = useCallback(async () => {
+    setRatingBusy(true);
+    try {
+      const data = await unwrap(api.GET('/api/ratings'));
+      setRatings(data);
+      setSection('participa');
+    } finally {
+      setRatingBusy(false);
+    }
+  }, []);
+  const resetRatingsAction = useCallback(async () => {
+    setRatingBusy(true);
+    try {
+      await unwrap(api.POST('/api/ratings/reset', {}));
+      setRatings(null);
+    } finally {
+      setRatingBusy(false);
+    }
   }, []);
 
   const SECTION_MAP: Record<string, React.ReactNode> = {
@@ -63,12 +86,17 @@ export default function App() {
       <ParticipaSection
         qr={qr}
         results={results}
+        ratings={ratings}
         busy={pollBusy}
+        ratingBusy={ratingBusy}
         onShowQr={showQr}
         onLoadResults={loadResults}
         onReset={resetPollAction}
+        onLoadRatings={loadRatings}
+        onResetRatings={resetRatingsAction}
       />
     ),
+    auditoria: <AuditSection />,
   };
 
   return (
@@ -83,12 +111,15 @@ export default function App() {
       </DashboardShell>
       <TerminalPanel
         open={termOpen}
+        onClose={() => setTermOpen(false)}
         onGoSection={goSection}
         onSelectPlan={selectPlan}
         onShowQr={showQr}
         onLoadResults={loadResults}
         onResetPoll={resetPollAction}
         onManualResults={manualResults}
+        onLoadRatings={loadRatings}
+        onResetRatings={resetRatingsAction}
       />
     </>
   );

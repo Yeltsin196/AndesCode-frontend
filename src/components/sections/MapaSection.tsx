@@ -3,7 +3,16 @@ import { Map } from 'lucide-react';
 import Card from '../ui/Card';
 import SectionHeader from '../ui/SectionHeader';
 import { MAPA } from '../../lib/plan';
-import styles from './MapaSection.module.css';
+
+const LAYER_LABEL_CLASS = 'font-mono text-[11px] tracking-[1.5px] fill-text-dim uppercase';
+const EDGE_CLASS =
+  'fill-none stroke-[1.6] [stroke-dasharray:6_9] opacity-75 animate-flow-dash motion-reduce:animate-none';
+const NODE_CLASS =
+  'w-full h-full box-border flex items-center justify-center text-center py-1.5 px-2.5 rounded-sm ' +
+  'bg-glass backdrop-blur-glass border border-[color:color-mix(in_srgb,var(--tone,var(--color-green))_55%,transparent)] ' +
+  'shadow-[0_0_16px_color-mix(in_srgb,var(--tone,var(--color-green))_28%,transparent)] ' +
+  'text-[#f2fff7] text-[12.5px] leading-[1.25] font-semibold';
+const NODE_ROOT_CLASS = 'font-display text-sm text-[color:var(--tone)]';
 
 const ROW_H = 140;
 const PAD_TOP = 30;
@@ -14,10 +23,10 @@ const NODE_W_MAX = 230;
 
 const LAYER_TONE: Record<string, string> = {
   accionista: '#eafff2',
-  financiera: 'var(--amber)',
-  cliente: 'var(--cyan)',
-  procesos: 'var(--green)',
-  aprendizaje: 'var(--green-dim)',
+  financiera: 'var(--color-amber)',
+  cliente: 'var(--color-cyan)',
+  procesos: 'var(--color-green)',
+  aprendizaje: 'var(--color-green-dim)',
 };
 
 interface LaidOutNode {
@@ -65,20 +74,20 @@ export default function MapaSection() {
         subtitle="Cadena causa → efecto: cómo el aprendizaje y los procesos internos generan valor para el accionista."
       />
       <Card>
-        <div className={styles.wrap}>
-          <svg className={styles.svg} viewBox={`0 0 1000 ${height}`} preserveAspectRatio="xMidYMid meet">
+        <div className="overflow-x-auto">
+          <svg className="w-full min-w-[640px] block" viewBox={`0 0 1000 ${height}`} preserveAspectRatio="xMidYMid meet">
             <defs>
               <linearGradient id="edgeGrad" x1="0" y1="1" x2="0" y2="0">
-                <stop offset="0%" stopColor="var(--green)" />
-                <stop offset="100%" stopColor="var(--cyan)" />
+                <stop offset="0%" stopColor="var(--color-green)" />
+                <stop offset="100%" stopColor="var(--color-cyan)" />
               </linearGradient>
               <marker id="edgeArrow" markerWidth="7" markerHeight="7" refX="5.5" refY="3.5" orient="auto">
-                <path d="M0,0 L7,3.5 L0,7 Z" fill="var(--cyan)" />
+                <path d="M0,0 L7,3.5 L0,7 Z" fill="var(--color-cyan)" />
               </marker>
             </defs>
 
             {rows.map((row) => (
-              <text key={row.id} x={16} y={row.y + 4} className={styles.layerLabel}>
+              <text key={row.id} x={16} y={row.y + 4} className={LAYER_LABEL_CLASS}>
                 {row.titulo}
               </text>
             ))}
@@ -94,7 +103,7 @@ export default function MapaSection() {
                 <path
                   key={`${c.from}-${c.to}`}
                   d={`M${a.x},${y1} C${a.x},${my} ${b.x},${my} ${b.x},${y2}`}
-                  className={styles.edge}
+                  className={EDGE_CLASS}
                   stroke="url(#edgeGrad)"
                   markerEnd="url(#edgeArrow)"
                 />
@@ -106,7 +115,7 @@ export default function MapaSection() {
                 <foreignObject key={n.id} x={n.x - n.w / 2} y={n.y - NODE_H / 2} width={n.w} height={NODE_H}>
                   <div
                     {...({ xmlns: 'http://www.w3.org/1999/xhtml' } as Record<string, string>)}
-                    className={`${styles.node} ${row.id === 'accionista' ? styles.root : ''}`}
+                    className={`${NODE_CLASS} ${row.id === 'accionista' ? NODE_ROOT_CLASS : ''}`}
                     style={{ '--tone': LAYER_TONE[row.id] } as React.CSSProperties}
                   >
                     {n.label}

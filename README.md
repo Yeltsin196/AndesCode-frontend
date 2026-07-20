@@ -1,7 +1,7 @@
-# frontend — NexaWorks Presentación-Terminal
+# frontend — AndesCode Presentación-Terminal
 
 Vite + React + TypeScript. Dashboard de la presentación del Plan Estratégico
-NexaWorks 2026-2027 + terminal de demo en vivo + página móvil de votación.
+AndesCode 2026-2027 + terminal de demo en vivo + página móvil de votación.
 
 Parte de un monorepo — ver [`../README.md`](../README.md) para el flujo
 completo con Docker Compose y el guion de la defensa, y
@@ -21,9 +21,12 @@ npm run dev                    # http://localhost:5173
 ## Build de producción
 
 ```bash
-npm run build       # genera dist/index.html + dist/participa.html
+npm run build       # genera dist/index.html (SPA de entrada única)
 npm run preview      # sirve ese build localmente
 ```
 
 `VITE_API_BASE_URL` debe apuntar al backend desplegado en el build de
-producción (no está fijado a ningún hosting todavía).
+producción (no está fijado a ningún hosting todavía). En un hosting estático
+real (no Vite dev/preview) hace falta un rewrite de SPA (`/*` →
+`/index.html`) para que `/participa` resuelva — `vercel.json` ya lo trae para
+Vercel.
