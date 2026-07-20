@@ -4,7 +4,6 @@ import Card from '../ui/Card';
 import SectionHeader from '../ui/SectionHeader';
 import { MAPA } from '../../lib/plan';
 
-const LAYER_LABEL_CLASS = 'font-mono text-[11px] tracking-[1.5px] fill-text-dim uppercase';
 const EDGE_CLASS =
   'fill-none stroke-[1.6] [stroke-dasharray:6_9] opacity-75 animate-flow-dash motion-reduce:animate-none';
 const NODE_CLASS =
@@ -16,10 +15,11 @@ const NODE_ROOT_CLASS = 'font-display text-sm text-[color:var(--tone)]';
 
 const ROW_H = 140;
 const PAD_TOP = 30;
-const AREA_X0 = 150;
-const AREA_X1 = 990;
+const AREA_X0 = 20;
+const AREA_X1 = 820;
 const NODE_H = 56;
 const NODE_W_MAX = 230;
+const VB_W = AREA_X1 + AREA_X0;
 
 const LAYER_TONE: Record<string, string> = {
   accionista: '#eafff2',
@@ -74,56 +74,70 @@ export default function MapaSection() {
         subtitle="Cadena causa → efecto: cómo el aprendizaje y los procesos internos generan valor para el accionista."
       />
       <Card>
-        <div className="overflow-x-auto">
-          <svg className="w-full min-w-[640px] block" viewBox={`0 0 1000 ${height}`} preserveAspectRatio="xMidYMid meet">
-            <defs>
-              <linearGradient id="edgeGrad" x1="0" y1="1" x2="0" y2="0">
-                <stop offset="0%" stopColor="var(--color-green)" />
-                <stop offset="100%" stopColor="var(--color-cyan)" />
-              </linearGradient>
-              <marker id="edgeArrow" markerWidth="7" markerHeight="7" refX="5.5" refY="3.5" orient="auto">
-                <path d="M0,0 L7,3.5 L0,7 Z" fill="var(--color-cyan)" />
-              </marker>
-            </defs>
-
+        <p className="hidden max-[760px]:block font-mono text-[11px] tracking-[0.5px] text-text-dim mb-2">
+          Desliza el mapa hacia los lados para ver todas las capas →
+        </p>
+        <div className="flex items-stretch gap-2">
+          <div className="shrink-0 flex flex-col" style={{ width: 96, height }}>
+            <div style={{ height: PAD_TOP }} />
             {rows.map((row) => (
-              <text key={row.id} x={16} y={row.y + 4} className={LAYER_LABEL_CLASS}>
+              <div
+                key={row.id}
+                style={{ height: ROW_H }}
+                className="flex items-center font-mono text-[11px] tracking-[1.5px] text-text-dim uppercase leading-tight"
+              >
                 {row.titulo}
-              </text>
+              </div>
             ))}
+          </div>
 
-            {MAPA.conexiones.map((c) => {
-              const a = positions[c.from];
-              const b = positions[c.to];
-              if (!a || !b) return null;
-              const y1 = a.y - NODE_H / 2;
-              const y2 = b.y + NODE_H / 2;
-              const my = (y1 + y2) / 2;
-              return (
-                <path
-                  key={`${c.from}-${c.to}`}
-                  d={`M${a.x},${y1} C${a.x},${my} ${b.x},${my} ${b.x},${y2}`}
-                  className={EDGE_CLASS}
-                  stroke="url(#edgeGrad)"
-                  markerEnd="url(#edgeArrow)"
-                />
-              );
-            })}
+          <div
+            className="min-w-0 flex-1 overflow-x-auto [-webkit-overflow-scrolling:touch] [overscroll-behavior-x:contain]"
+          >
+            <svg width={VB_W} height={height} className="block">
+              <defs>
+                <linearGradient id="edgeGrad" x1="0" y1="1" x2="0" y2="0">
+                  <stop offset="0%" stopColor="var(--color-green)" />
+                  <stop offset="100%" stopColor="var(--color-cyan)" />
+                </linearGradient>
+                <marker id="edgeArrow" markerWidth="7" markerHeight="7" refX="5.5" refY="3.5" orient="auto">
+                  <path d="M0,0 L7,3.5 L0,7 Z" fill="var(--color-cyan)" />
+                </marker>
+              </defs>
 
-            {rows.map((row) =>
-              row.nodes.map((n) => (
-                <foreignObject key={n.id} x={n.x - n.w / 2} y={n.y - NODE_H / 2} width={n.w} height={NODE_H}>
-                  <div
-                    {...({ xmlns: 'http://www.w3.org/1999/xhtml' } as Record<string, string>)}
-                    className={`${NODE_CLASS} ${row.id === 'accionista' ? NODE_ROOT_CLASS : ''}`}
-                    style={{ '--tone': LAYER_TONE[row.id] } as React.CSSProperties}
-                  >
-                    {n.label}
-                  </div>
-                </foreignObject>
-              ))
-            )}
-          </svg>
+              {MAPA.conexiones.map((c) => {
+                const a = positions[c.from];
+                const b = positions[c.to];
+                if (!a || !b) return null;
+                const y1 = a.y - NODE_H / 2;
+                const y2 = b.y + NODE_H / 2;
+                const my = (y1 + y2) / 2;
+                return (
+                  <path
+                    key={`${c.from}-${c.to}`}
+                    d={`M${a.x},${y1} C${a.x},${my} ${b.x},${my} ${b.x},${y2}`}
+                    className={EDGE_CLASS}
+                    stroke="url(#edgeGrad)"
+                    markerEnd="url(#edgeArrow)"
+                  />
+                );
+              })}
+
+              {rows.map((row) =>
+                row.nodes.map((n) => (
+                  <foreignObject key={n.id} x={n.x - n.w / 2} y={n.y - NODE_H / 2} width={n.w} height={NODE_H}>
+                    <div
+                      {...({ xmlns: 'http://www.w3.org/1999/xhtml' } as Record<string, string>)}
+                      className={`${NODE_CLASS} ${row.id === 'accionista' ? NODE_ROOT_CLASS : ''}`}
+                      style={{ '--tone': LAYER_TONE[row.id] } as React.CSSProperties}
+                    >
+                      {n.label}
+                    </div>
+                  </foreignObject>
+                ))
+              )}
+            </svg>
+          </div>
         </div>
       </Card>
     </section>
