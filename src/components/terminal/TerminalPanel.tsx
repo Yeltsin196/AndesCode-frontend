@@ -1,8 +1,4 @@
 import { useEffect, useRef, useState, useCallback, type KeyboardEvent } from 'react';
-import { FALLBACKS } from '../../lib/plan';
-import { api } from '../../lib/api/client';
-import { unwrap } from '../../lib/apiClient';
-import type { components } from '../../lib/api/schema';
 import Line from './Line';
 
 const BANNER = `
@@ -32,23 +28,8 @@ NAVEGACIÓN (abre el panel correspondiente del dashboard)
   claude show --cmi               Prioridades por perspectiva + indicadores
   claude show --mapa              Mapa estratégico (causa → efecto)
   claude run plan-1 .. plan-4     Planes de actuación
-  claude poll --qr                Proyecta el QR para votar desde el celular
-  claude poll --results 1|2       Resultados en vivo de la votación
-  claude poll --reset 1|2         Reinicia una votación
-  claude poll --manual 1 n,n,n,n  Respaldo: carga los votos a mano
-  claude reviews                  Valoraciones del público (estrellas + comentario)
-  claude reviews --reset          Reinicia las valoraciones
 
-DEMOSTRACIONES EN VIVO (API real de Claude)
-  claude onboard "pregunta"     Onboarding sobre el proyecto TesloShop
-  claude onboard --sin-contexto "pregunta"   La misma pregunta SIN contexto
-  ls backend | ls frontend      Archivos del contexto curado
-  cat <ruta>                    Abre un archivo para VERIFICAR la respuesta
-  claude clone <url github>     Carga un repo público pequeño en vivo
-  claude onboard --repo clone "pregunta"      Onboarding sobre el repo clonado
-  claude ask "pregunta"         Pregunta al Plan Estratégico (memoria org.)
-
-  clear                         Limpia la pantalla`;
+  clear                           Limpia la pantalla`;
 
 let idc = 0;
 const uid = () => ++idc;
@@ -60,19 +41,11 @@ interface TerminalLine {
   instant: boolean;
 }
 
-type ClonedRepo = components['schemas']['CloneResultDto'];
-
 interface TerminalPanelProps {
   open: boolean;
   onClose: () => void;
   onGoSection: (id: string) => void;
   onSelectPlan: (id: string) => void;
-  onShowQr: () => void;
-  onLoadResults: (id: string) => Promise<void>;
-  onResetPoll: (id: string) => Promise<void>;
-  onManualResults: (id: string, countsStr: string) => void;
-  onLoadRatings: () => Promise<void>;
-  onResetRatings: () => Promise<void>;
 }
 
 export default function TerminalPanel({
@@ -80,19 +53,11 @@ export default function TerminalPanel({
   onClose,
   onGoSection,
   onSelectPlan,
-  onShowQr,
-  onLoadResults,
-  onResetPoll,
-  onManualResults,
-  onLoadRatings,
-  onResetRatings,
 }: TerminalPanelProps) {
   const [lines, setLines] = useState<TerminalLine[]>([]);
   const [input, setInput] = useState('');
-  const [busy, setBusy] = useState(false);
   const [history, setHistory] = useState<string[]>([]);
   const [hIdx, setHIdx] = useState(-1);
-  const [cloned, setCloned] = useState<ClonedRepo | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -107,150 +72,45 @@ export default function TerminalPanel({
     setLines((l) => [...l, { id: uid(), text, cls, instant }]);
   }, []);
 
-  async function run(raw: string) {
+  function run(raw: string) {
     const cmd = raw.trim();
     if (!cmd) return;
     print(`andescode@unet:~$ ${cmd}`, 'cmd', true);
     setHistory((h) => [cmd, ...h]);
     setHIdx(-1);
 
-    const quoted = (cmd.match(/"([^"]*)"/) || [])[1] || '';
     const low = cmd.toLowerCase();
 
-    try {
-      if (low === 'help' || low === 'ayuda' || low === '?') return print(HELP, 'info', true);
-      if (low === 'clear' || low === 'cls') { setLines([]); return; }
+    if (low === 'help' || low === 'ayuda' || low === '?') return print(HELP, 'info', true);
+    if (low === 'clear' || low === 'cls') { setLines([]); return; }
 
-      if (low.includes('explain') && low.includes('empresa')) {
-        onGoSection('empresa');
-        return print('  → panel Empresa abierto en el dashboard.', 'info', true);
-      }
-      if (low.includes('analyze') && low.includes('dofa')) {
-        onGoSection('dofa');
-        return print('  → panel DOFA abierto en el dashboard.', 'info', true);
-      }
-      if (low.includes('show') && low.includes('cmi')) {
-        onGoSection('cmi');
-        return print('  → panel CMI abierto en el dashboard.', 'info', true);
-      }
-      if (low.includes('show') && low.includes('mapa')) {
-        onGoSection('mapa');
-        return print('  → mapa estratégico abierto en el dashboard.', 'info', true);
-      }
-      const plan = low.match(/run\s+plan-?([1-4])/);
-      if (plan) {
-        onSelectPlan(plan[1]);
-        return print(`  → Plan ${plan[1]} abierto en el dashboard.`, 'info', true);
-      }
-
-      if (low.includes('poll') && low.includes('--qr')) {
-        onShowQr();
-        return print('  → QR proyectado en el panel Participación.', 'info', true);
-      }
-      const manual = cmd.match(/poll\s+--manual\s+([12])\s+([\d,\s]+)/i);
-      if (manual) {
-        onManualResults(manual[1], manual[2]);
-        return print(`  → resultados manuales de la pregunta ${manual[1]} cargados.`, 'info', true);
-      }
-      const pres = low.match(/poll\s+--results\s+([12])/);
-      if (pres) {
-        setBusy(true);
-        await onLoadResults(pres[1]);
-        return print(`  → resultados de la pregunta ${pres[1]} en el panel Participación.`, 'info', true);
-      }
-      const preset = low.match(/poll\s+--reset\s+([12])/);
-      if (preset) {
-        setBusy(true);
-        await onResetPoll(preset[1]);
-        return print('  Votación reiniciada.', 'info', true);
-      }
-
-      if (low.includes('reviews') && low.includes('reset')) {
-        setBusy(true);
-        await onResetRatings();
-        return print('  Valoraciones reiniciadas.', 'info', true);
-      }
-      if (low.includes('reviews')) {
-        setBusy(true);
-        await onLoadRatings();
-        return print('  → valoraciones del público en el panel Participación.', 'info', true);
-      }
-
-      if (low.startsWith('ls')) {
-        setBusy(true);
-        const which = (low.includes('front') ? ['frontend'] : low.includes('back') ? ['backend'] : ['backend', 'frontend']) as ('backend' | 'frontend')[];
-        const data = await unwrap(api.GET('/api/list'));
-        const out = which
-          .map((r) => `\n[${data[r].name}]\n` + data[r].paths.map((p) => '  ' + p).join('\n'))
-          .join('\n');
-        return print(out, 'out', true);
-      }
-
-      if (low.startsWith('cat ')) {
-        setBusy(true);
-        const p = cmd.slice(4).trim();
-        const data = await unwrap(api.GET('/api/file', { params: { query: { path: p } } }));
-        return print(`\n─── ${data.repo}/${data.path} ───\n${data.content}`, 'code', true);
-      }
-
-      if (low.includes('onboard')) {
-        if (!quoted) return print('  Uso: claude onboard "tu pregunta sobre el proyecto"', 'err', true);
-        setBusy(true);
-        const sin = low.includes('--sin-contexto');
-        print(sin ? '  [consultando SIN contexto del proyecto...]' : `  [Claude Code leyendo el proyecto TesloShop${cloned && low.includes('--repo clone') ? ' (repo clonado)' : ''}...]`, 'dim', true);
-        try {
-          const data = await unwrap(
-            api.POST('/api/onboard', {
-              body: {
-                question: quoted,
-                context: sin ? 'sin' : 'con',
-                repoOverride: low.includes('--repo clone') ? (cloned ?? undefined) : undefined,
-              },
-            })
-          );
-          return print('\n' + data.text, 'ai');
-        } catch (e) {
-          return print('\n' + FALLBACKS.onboard + `\n  (detalle: ${(e as Error).message})`, 'ai');
-        }
-      }
-
-      if (low.includes('clone')) {
-        const url = cmd.split(/\s+/).find((w) => w.includes('github.com'));
-        if (!url) return print('  Uso: claude clone https://github.com/usuario/repo', 'err', true);
-        setBusy(true);
-        print('  [descargando y curando el repositorio...]', 'dim', true);
-        try {
-          const data = await unwrap(api.GET('/api/clone', { params: { query: { url } } }));
-          setCloned(data);
-          return print(
-            `\n  Repo cargado: ${data.name} (${data.files.length} archivos curados)\n  Ahora puedes: claude onboard --repo clone "pregunta"`,
-            'info', true
-          );
-        } catch (e) {
-          return print(`\n  No se pudo clonar: ${(e as Error).message}`, 'err', true);
-        }
-      }
-
-      if (low.includes('ask')) {
-        if (!quoted) return print('  Uso: claude ask "tu pregunta sobre el Plan Estratégico"', 'err', true);
-        setBusy(true);
-        print('  [consultando la memoria organizacional...]', 'dim', true);
-        try {
-          const data = await unwrap(api.POST('/api/ask', { body: { question: quoted } }));
-          return print('\n' + data.text, 'ai');
-        } catch (e) {
-          return print('\n' + FALLBACKS.ask + `\n  (detalle: ${(e as Error).message})`, 'ai');
-        }
-      }
-
-      print(`  comando no reconocido: ${cmd}   (escribe help)`, 'err', true);
-    } finally {
-      setBusy(false);
+    if (low.includes('explain') && low.includes('empresa')) {
+      onGoSection('empresa');
+      return print('  → panel Empresa abierto en el dashboard.', 'info', true);
     }
+    if (low.includes('analyze') && low.includes('dofa')) {
+      onGoSection('dofa');
+      return print('  → panel DOFA abierto en el dashboard.', 'info', true);
+    }
+    if (low.includes('show') && low.includes('cmi')) {
+      onGoSection('cmi');
+      return print('  → panel CMI abierto en el dashboard.', 'info', true);
+    }
+    if (low.includes('show') && low.includes('mapa')) {
+      onGoSection('mapa');
+      return print('  → mapa estratégico abierto en el dashboard.', 'info', true);
+    }
+    const plan = low.match(/run\s+plan-?([1-4])/);
+    if (plan) {
+      onSelectPlan(plan[1]);
+      return print(`  → Plan ${plan[1]} abierto en el dashboard.`, 'info', true);
+    }
+
+    print(`  comando no reconocido: ${cmd}   (escribe help)`, 'err', true);
   }
 
   function onKey(e: KeyboardEvent<HTMLInputElement>) {
-    if (e.key === 'Enter' && !busy) {
+    if (e.key === 'Enter') {
       const v = input;
       setInput('');
       run(v);
@@ -286,7 +146,13 @@ export default function TerminalPanel({
           andescode — plan estratégico 2026–2027 — claude
         </span>
       </div>
-      <div className="flex-1 overflow-y-auto px-[22px] pt-[14px] pb-[18px] text-[clamp(12.5px,1.1vw,15px)] leading-[1.42] [text-shadow:0_0_6px_rgba(57,255,126,0.25)]">
+      <div
+        className="flex-1 overflow-y-auto px-[22px] pt-[14px] pb-[18px] text-[clamp(12.5px,1.1vw,15px)] leading-[1.42] [text-shadow:0_0_6px_rgba(57,255,126,0.25)] cursor-text"
+        onClick={() => {
+          if (window.getSelection()?.toString()) return;
+          inputRef.current?.focus();
+        }}
+      >
         <pre className="whitespace-pre-wrap break-words text-green text-[0.78em] block max-[600px]:hidden">
           {BANNER}
         </pre>
@@ -310,20 +176,16 @@ export default function TerminalPanel({
           <span className="text-green whitespace-pre">andescode@unet:~$ </span>
           <input
             ref={inputRef}
-            className="flex-1 bg-transparent border-0 outline-none text-white font-[inherit] [caret-color:transparent] [text-shadow:inherit]"
+            className="w-auto min-w-0 bg-transparent border-0 outline-none text-white font-[inherit] [caret-color:transparent] [text-shadow:inherit]"
+            size={input.length || 1}
             value={input}
-            disabled={busy}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={onKey}
             tabIndex={open ? 0 : -1}
             spellCheck={false}
             autoComplete="off"
           />
-          <span
-            className={`w-[0.62em] h-[1.15em] -ml-[0.55em] ${
-              busy ? 'bg-amber animate-cursor-blink-busy' : 'bg-green animate-cursor-blink'
-            }`}
-          />
+          <span className="w-[0.62em] h-[1.15em] -ml-[0.55em] bg-green animate-cursor-blink" />
         </div>
         <div ref={endRef} />
       </div>

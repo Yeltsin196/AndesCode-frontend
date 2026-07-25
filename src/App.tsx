@@ -8,7 +8,6 @@ import MapaSection from './components/sections/MapaSection';
 import PlanesSection from './components/sections/PlanesSection';
 import ParticipaSection, { type PollResult, type RatingResult } from './components/sections/ParticipaSection';
 import AuditSection from './components/sections/AuditSection';
-import { POLLS } from './lib/plan';
 import { api } from './lib/api/client';
 import { unwrap } from './lib/apiClient';
 
@@ -41,36 +40,12 @@ export default function App() {
       setPollBusy(false);
     }
   }, []);
-  const resetPollAction = useCallback(async (id: string) => {
-    setPollBusy(true);
-    try {
-      await unwrap(api.POST('/api/results/reset', { body: { poll: id } }));
-      setResults((r) => ({ ...r, [id]: null }));
-    } finally {
-      setPollBusy(false);
-    }
-  }, []);
-  const manualResults = useCallback((id: string, countsStr: string) => {
-    const p = POLLS[id];
-    const counts = countsStr.split(',').map((n) => parseInt(n.trim(), 10) || 0);
-    setResults((r) => ({ ...r, [id]: { pregunta: p.pregunta, opciones: p.opciones, counts, manual: true } }));
-    setSection('participa');
-  }, []);
   const loadRatings = useCallback(async () => {
     setRatingBusy(true);
     try {
       const data = await unwrap(api.GET('/api/ratings'));
       setRatings(data);
       setSection('participa');
-    } finally {
-      setRatingBusy(false);
-    }
-  }, []);
-  const resetRatingsAction = useCallback(async () => {
-    setRatingBusy(true);
-    try {
-      await unwrap(api.POST('/api/ratings/reset', {}));
-      setRatings(null);
     } finally {
       setRatingBusy(false);
     }
@@ -91,9 +66,7 @@ export default function App() {
         ratingBusy={ratingBusy}
         onShowQr={showQr}
         onLoadResults={loadResults}
-        onReset={resetPollAction}
         onLoadRatings={loadRatings}
-        onResetRatings={resetRatingsAction}
       />
     ),
     auditoria: <AuditSection />,
@@ -114,12 +87,6 @@ export default function App() {
         onClose={() => setTermOpen(false)}
         onGoSection={goSection}
         onSelectPlan={selectPlan}
-        onShowQr={showQr}
-        onLoadResults={loadResults}
-        onResetPoll={resetPollAction}
-        onManualResults={manualResults}
-        onLoadRatings={loadRatings}
-        onResetRatings={resetRatingsAction}
       />
     </>
   );

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Vote, QrCode, BarChart3, RefreshCw, Star, Maximize2, Copy, Check } from 'lucide-react';
+import { Vote, QrCode, BarChart3, Star, Maximize2, Copy, Check } from 'lucide-react';
 import Card from '../ui/Card';
 import Gauge from '../ui/Gauge';
 import SectionHeader from '../ui/SectionHeader';
@@ -27,9 +27,7 @@ interface ParticipaSectionProps {
   ratingBusy: boolean;
   onShowQr: () => void;
   onLoadResults: (id: string) => void;
-  onReset: (id: string) => void;
   onLoadRatings: () => void;
-  onResetRatings: () => void;
 }
 
 export default function ParticipaSection({
@@ -40,9 +38,7 @@ export default function ParticipaSection({
   ratingBusy,
   onShowQr,
   onLoadResults,
-  onReset,
   onLoadRatings,
-  onResetRatings,
 }: ParticipaSectionProps) {
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
   const link = `${origin}/participa`;
@@ -149,11 +145,6 @@ export default function ParticipaSection({
                 <Button icon={BarChart3} disabled={busy} onClick={() => onLoadResults(p.id)}>
                   Ver resultados
                 </Button>
-                {r && (
-                  <Button icon={RefreshCw} disabled={busy} onClick={() => onReset(p.id)}>
-                    Reiniciar
-                  </Button>
-                )}
               </div>
             </Card>
           );
@@ -191,11 +182,6 @@ export default function ParticipaSection({
             <Button icon={Star} disabled={ratingBusy} onClick={onLoadRatings}>
               Ver valoraciones
             </Button>
-            {ratings && (
-              <Button icon={RefreshCw} disabled={ratingBusy} onClick={onResetRatings}>
-                Reiniciar
-              </Button>
-            )}
           </div>
         </Card>
       </div>
