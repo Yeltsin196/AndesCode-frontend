@@ -3,6 +3,7 @@ import DashboardShell from './components/layout/DashboardShell';
 import { SECTION_AVATARS } from './components/avatar/config';
 
 const AvatarFloat = lazy(() => import('./components/avatar/AvatarFloat'));
+const RetiradaModal = lazy(() => import('./components/RetiradaModal'));
 import TerminalPanel from './components/terminal/TerminalPanel';
 import EmpresaSection from './components/sections/EmpresaSection';
 import DofaSection from './components/sections/DofaSection';
@@ -25,6 +26,7 @@ export default function App() {
   const [pollBusy, setPollBusy] = useState(false);
   const [ratings, setRatings] = useState<RatingResult | null>(null);
   const [ratingBusy, setRatingBusy] = useState(false);
+  const [retirada, setRetirada] = useState(false);
 
   const goSection = useCallback((id: string) => setSection(id), []);
   const selectPlan = useCallback((id: string) => {
@@ -109,7 +111,13 @@ export default function App() {
         onClose={() => setTermOpen(false)}
         onGoSection={goSection}
         onSelectPlan={selectPlan}
+        onRetirada={() => setRetirada(true)}
       />
+      {retirada && (
+        <Suspense fallback={null}>
+          <RetiradaModal onClose={() => setRetirada(false)} />
+        </Suspense>
+      )}
     </>
   );
 }

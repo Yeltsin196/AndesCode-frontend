@@ -29,7 +29,8 @@ NAVEGACIÓN (abre el panel correspondiente del dashboard)
   claude show --mapa              Mapa estratégico (causa → efecto)
   claude run plan-1 .. plan-4     Planes de actuación
 
-  clear                           Limpia la pantalla`;
+  clear                           Limpia la pantalla
+  retirada                        Cierra la presentación`;
 
 let idc = 0;
 const uid = () => ++idc;
@@ -46,6 +47,7 @@ interface TerminalPanelProps {
   onClose: () => void;
   onGoSection: (id: string) => void;
   onSelectPlan: (id: string) => void;
+  onRetirada: () => void;
 }
 
 export default function TerminalPanel({
@@ -53,6 +55,7 @@ export default function TerminalPanel({
   onClose,
   onGoSection,
   onSelectPlan,
+  onRetirada,
 }: TerminalPanelProps) {
   const [lines, setLines] = useState<TerminalLine[]>([]);
   const [input, setInput] = useState('');
@@ -83,6 +86,7 @@ export default function TerminalPanel({
 
     if (low === 'help' || low === 'ayuda' || low === '?') return print(HELP, 'info', true);
     if (low === 'clear' || low === 'cls') { setLines([]); return; }
+    if (low === 'retirada') { onClose(); onRetirada(); return; }
 
     if (low.includes('explain') && low.includes('empresa')) {
       onGoSection('empresa');
