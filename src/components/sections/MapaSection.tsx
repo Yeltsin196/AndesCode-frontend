@@ -96,7 +96,7 @@ export default function MapaSection() {
           >
             <svg width={VB_W} height={height} className="block">
               <defs>
-                <linearGradient id="edgeGrad" x1="0" y1="1" x2="0" y2="0">
+                <linearGradient id="edgeGrad" gradientUnits="userSpaceOnUse" x1="0" y1={height} x2="0" y2="0">
                   <stop offset="0%" stopColor="var(--color-green)" />
                   <stop offset="100%" stopColor="var(--color-cyan)" />
                 </linearGradient>

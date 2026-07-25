@@ -133,7 +133,7 @@ export default function TerminalPanel({
 
   return (
     <div
-      className={`fixed left-0 right-0 bottom-0 h-[min(50vh,560px)] z-40 flex flex-col [background:radial-gradient(ellipse_at_center,#0a1410_0%,#05080a_85%)] border-t border-[#133525] shadow-[0_-20px_60px_rgba(0,0,0,0.5)] transition-transform duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)] after:content-[''] after:absolute after:inset-0 after:pointer-events-none after:[background:repeating-linear-gradient(0deg,rgba(0,0,0,0.16)_0_1px,transparent_1px_3px)] after:[mix-blend-mode:multiply] ${
+      className={`fixed left-0 right-0 bottom-0 h-[min(50vh,560px)] z-40 flex flex-col max-[760px]:hidden [background:radial-gradient(ellipse_at_center,#0a1410_0%,#05080a_85%)] border-t border-[#133525] shadow-[0_-20px_60px_rgba(0,0,0,0.5)] transition-transform duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)] after:content-[''] after:absolute after:inset-0 after:pointer-events-none after:[background:repeating-linear-gradient(0deg,rgba(0,0,0,0.16)_0_1px,transparent_1px_3px)] after:[mix-blend-mode:multiply] ${
         open ? 'translate-y-0' : 'translate-y-full'
       }`}
       aria-hidden={!open}

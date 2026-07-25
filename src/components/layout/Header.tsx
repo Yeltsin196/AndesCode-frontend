@@ -18,7 +18,7 @@ export default function Header({ termOpen, onToggleTerm }: HeaderProps) {
       <div className="flex items-center gap-3">
         <button
           type="button"
-          className={`inline-flex items-center gap-2 px-[14px] py-2 rounded-sm border border-glass-border bg-[rgba(57,255,126,0.07)] text-text font-mono text-[12.5px] cursor-pointer transition-[background,border-color] duration-150 hover:bg-[rgba(57,255,126,0.14)] hover:border-[rgba(57,255,126,0.45)] max-[760px]:px-[11px] max-[760px]:py-[7px] max-[760px]:text-xs max-[760px]:flex-none ${
+          className={`inline-flex items-center gap-2 px-[14px] py-2 rounded-sm border border-glass-border bg-[rgba(57,255,126,0.07)] text-text font-mono text-[12.5px] cursor-pointer transition-[background,border-color] duration-150 hover:bg-[rgba(57,255,126,0.14)] hover:border-[rgba(57,255,126,0.45)] max-[760px]:hidden ${
             termOpen ? 'text-green border-[rgba(57,255,126,0.45)]' : ''
           }`}
           onClick={onToggleTerm}

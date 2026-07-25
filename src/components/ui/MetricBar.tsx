@@ -8,7 +8,7 @@ interface MetricBarProps {
 }
 
 function pctFromMeta(meta: string, metaValor?: number): number {
-  if (typeof metaValor === 'number') return Math.min(Math.max(metaValor, 8), 96);
+  if (typeof metaValor === 'number') return Math.min(Math.max(metaValor, 8), 100);
   const m = meta.match(/([<>]=?)?\s*(\d+)/);
   if (!m) return 70;
   const isPercent = meta.includes('%');
@@ -17,7 +17,7 @@ function pctFromMeta(meta: string, metaValor?: number): number {
   const pct = isPercent
     ? dir === '>' ? num : 100 - num
     : dir === '<' ? 100 - num * 4 : num * 3;
-  return Math.min(Math.max(pct, 8), 96);
+  return Math.min(Math.max(pct, 8), 100);
 }
 
 // Barra "ilustrativa del umbral" para metas del plan sin resultado medido
