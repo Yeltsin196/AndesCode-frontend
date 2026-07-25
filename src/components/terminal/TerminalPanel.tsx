@@ -9,7 +9,7 @@ const BANNER = `
   ██║  ██║██║ ╚████║██████╔╝███████╗███████║╚██████╗╚██████╔╝██████╔╝███████╗
   ╚═╝  ╚═╝╚═╝  ╚═══╝╚═════╝ ╚══════╝╚══════╝ ╚═════╝ ╚═════╝ ╚═════╝ ╚══════╝
 
-  PLAN ESTRATÉGICO 2026–2027 · Automatización inteligente con Claude (Anthropic)
+  PLAN ESTRATÉGICO 2027 · Automatización inteligente con Claude (Anthropic)
   UNET · Maestría en Informática · Procesos Estratégicos y de Información
   Daniel Cárdenas · Franklyn Barrera · Yeltsin Ramírez
 
@@ -143,7 +143,7 @@ export default function TerminalPanel({
         <span className="inline-block w-[11px] h-[11px] rounded-full border-0 p-0 bg-[#febc2e]" />
         <span className="inline-block w-[11px] h-[11px] rounded-full border-0 p-0 bg-[#28c840]" />
         <span className="ml-[10px] text-[#6fae8c] text-[12.5px] tracking-[0.5px]">
-          andescode — plan estratégico 2026–2027 — claude
+          andescode — plan estratégico 2027 — claude
         </span>
       </div>
       <div
@@ -161,7 +161,7 @@ export default function TerminalPanel({
             ANDESCODE
           </div>
           <div className="text-green">
-            Plan Estratégico 2026–2027 · Automatización inteligente con Claude (Anthropic)
+            Plan Estratégico 2027 · Automatización inteligente con Claude (Anthropic)
           </div>
           <div className="text-green-dim text-[0.9em]">
             UNET · Maestría en Informática · Procesos Estratégicos y de Información
