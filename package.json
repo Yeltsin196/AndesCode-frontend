@@ -12,16 +12,20 @@
   },
   "dependencies": {
     "@fontsource/space-grotesk": "^5.1.0",
+    "@react-three/drei": "^9.122.0",
+    "@react-three/fiber": "^8.18.0",
     "lucide-react": "^1.25.0",
     "openapi-fetch": "^0.17.0",
     "react": "18.3.1",
     "react-dom": "18.3.1",
-    "react-router-dom": "^7.18.1"
+    "react-router-dom": "^7.18.1",
+    "three": "^0.185.1"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.3",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
+    "@types/three": "^0.185.1",
     "@vitejs/plugin-react": "^4.3.1",
     "openapi-typescript": "^7.13.0",
     "tailwindcss": "^4.3.3",

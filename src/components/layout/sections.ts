@@ -1,4 +1,4 @@
-import { Building2, LayoutGrid, Target, Map, Route, Vote, ShieldCheck, type LucideIcon } from 'lucide-react';
+import { Users, Building2, LayoutGrid, Target, Map, Route, Vote, ShieldCheck, type LucideIcon } from 'lucide-react';
 
 export interface SectionDef {
   id: string;
@@ -8,6 +8,7 @@ export interface SectionDef {
 }
 
 export const SECTIONS: SectionDef[] = [
+  { id: 'integrantes', label: 'Integrantes', icon: Users, accent: 'var(--color-text)' },
   { id: 'empresa', label: 'Empresa', icon: Building2, accent: 'var(--color-green)' },
   { id: 'dofa', label: 'DOFA', icon: LayoutGrid, accent: 'var(--color-cyan)' },
   { id: 'cmi', label: 'CMI', icon: Target, accent: 'var(--color-amber)' },
