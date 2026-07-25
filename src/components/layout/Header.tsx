@@ -13,7 +13,7 @@ export default function Header({ termOpen, onToggleTerm }: HeaderProps) {
         <span className="font-display font-bold text-[18px] tracking-[3px] text-[#f2fff7] [text-shadow:0_0_18px_rgba(57,255,126,0.3)] max-[760px]:text-[15px] max-[760px]:tracking-[2px]">
           ANDESCODE
         </span>
-        <span className="font-mono text-xs text-text-dim max-[760px]:hidden">Plan Estratégico 2026–2027</span>
+        <span className="font-mono text-xs text-text-dim max-[760px]:hidden">Plan Estratégico 2027</span>
       </div>
       <div className="flex items-center gap-3">
         <button

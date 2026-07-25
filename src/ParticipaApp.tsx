@@ -10,7 +10,7 @@ export default function ParticipaApp() {
         <div className="font-display font-bold tracking-[4px] text-green text-[22px] [text-shadow:0_0_18px_rgba(57,255,126,0.35)]">
           ANDESCODE
         </div>
-        <div className="text-[#8fd7ae] text-[13px] mt-1">Plan Estratégico 2026–2027 · Tu voto cuenta</div>
+        <div className="text-[#8fd7ae] text-[13px] mt-1">Plan Estratégico 2027 · Tu voto cuenta</div>
       </header>
       <Poll poll={POLLS['1']} />
       <Poll poll={POLLS['2']} />
