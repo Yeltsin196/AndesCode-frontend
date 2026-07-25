@@ -17,8 +17,9 @@ const BANNER = `
   dashboard — usa la barra lateral o los comandos de navegación de abajo.`;
 
 // El banner ASCII de arriba no cabe en pantallas angostas (se rompe en
-// bloques ilegibles con word-break). En mobile se muestra este resumen en
-// su lugar — ver el toggle max-[600px]: más abajo, en el JSX del banner.
+// bloques ilegibles con word-break). En mobile se muestra este resumen
+// compacto en su lugar — ver el toggle max-[600px]: más abajo, en el JSX
+// del banner.
 const BANNER_HELP = 'Escribe help para ver los comandos. El resto del plan vive en el dashboard — usa la barra de secciones o los comandos de navegación de abajo.';
 
 const HELP = `
