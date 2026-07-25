@@ -408,8 +408,6 @@ export const PLANES: Record<string, PlanActuacion> = {
       {
         texto:
           'Protocolo de ONBOARDING: quien entra usa Claude Code sobre el repo y el Project del cliente',
-        nota: 'esto lo vamos a demostrar en vivo',
-        destacado: true,
       },
       { texto: 'Memoria organizacional: indexar proyectos y startups desde 2017' },
       { texto: 'Reportes semanales automáticos + encuestas de satisfacción' },
