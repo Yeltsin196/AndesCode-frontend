@@ -2,12 +2,153 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/png" href="/andescode-isotipo.png" />
-    <title>AndesCode · Plan Estratégico 2027</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lista de Tareas</title>
+    <style>
+      /* ── Reset mínimo ─────────────────────────────────────── */
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+      body {
+        font-family: system-ui, sans-serif;
+        background: #f5f5f5;
+        color: #222;
+        padding: 2rem 1rem;
+      }
+
+      /* ── Contenedor centrado ───────────────────────────────── */
+      #app {
+        max-width: 600px;
+        margin: 0 auto;
+        background: #fff;
+        border-radius: 8px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,.1);
+      }
+
+      h1 {
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+      }
+
+      /* ── Task-entry zone ───────────────────────────────────── */
+      #task-entry {
+        display: flex;
+        gap: .5rem;
+        margin-bottom: 1.25rem;
+      }
+
+      #task-input {
+        flex: 1;
+        padding: .5rem .75rem;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-size: 1rem;
+      }
+
+      #add-btn {
+        padding: .5rem 1rem;
+        background: #2563eb;
+        color: #fff;
+        border: none;
+        border-radius: 4px;
+        font-size: 1rem;
+        cursor: pointer;
+      }
+
+      #add-btn:hover { background: #1d4ed8; }
+
+      /* ── Task list ─────────────────────────────────────────── */
+      #task-list {
+        list-style: none;
+      }
+
+      #task-list li {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        padding: .6rem .5rem;
+        border-bottom: 1px solid #f0f0f0;
+      }
+
+      #task-list li:last-child { border-bottom: none; }
+
+      /* Toggle (checkbox) a la izquierda */
+      .task-toggle {
+        flex-shrink: 0;
+        width: 1.1rem;
+        height: 1.1rem;
+        cursor: pointer;
+      }
+
+      /* Texto en el centro */
+      .task-text {
+        flex: 1;
+        font-size: 1rem;
+      }
+
+      /* Botón delete a la derecha */
+      .task-delete {
+        flex-shrink: 0;
+        background: none;
+        border: none;
+        color: #999;
+        font-size: 1.1rem;
+        cursor: pointer;
+        padding: 0 .25rem;
+        line-height: 1;
+      }
+
+      .task-delete:hover { color: #e11d48; }
+
+      /* ── Estado completado ─────────────────────────────────── */
+      .completed {
+        opacity: 0.6;
+      }
+
+      .completed .task-text {
+        text-decoration: line-through;
+        opacity: 0.5;
+      }
+
+      /* ── Empty state ───────────────────────────────────────── */
+      .hidden {
+        display: none;
+      }
+
+      #empty-state {
+        text-align: center;
+        color: #999;
+        padding: 1.5rem 0;
+        font-size: .95rem;
+      }
+
+      /* ── Responsive ────────────────────────────────────────── */
+      @media (max-width: 480px) {
+        body { padding: 1rem .5rem; }
+
+        #app { padding: 1rem; border-radius: 4px; }
+
+        #task-input { font-size: .9rem; }
+
+        #add-btn { font-size: .9rem; }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <div id="app">
+      <h1>Lista de Tareas</h1>
+
+      <!-- Task-entry zone -->
+      <div id="task-entry">
+        <input type="text" id="task-input" autofocus placeholder="Nueva tarea…" />
+        <button id="add-btn">Add</button>
+      </div>
+
+      <!-- Task-list zone -->
+      <ul id="task-list"></ul>
+      <p id="empty-state">No hay tareas. ¡Agregá una!</p>
+    </div>
+
+    <script type="module" src="todo.js"></script>
   </body>
 </html>
